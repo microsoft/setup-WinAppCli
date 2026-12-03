@@ -51,6 +51,7 @@
     },
     "adm-zip": "0.6.1",
     "follow-redirects": "^1.16.3",
+    "cross-spawn": "^7.1.0",
     "@actions/http-client": {
       "undici": "^6.29.1"
     }
