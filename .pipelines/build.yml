@@ -54,7 +54,7 @@ extends:
           displayName: Install Dependencies
         # Live download tests call the GitHub API, which the shared pool hits rate
         # limits on. GitHub Actions (test.yml) runs those instead.
-        - script: npm run build && npm run lint && npm run package && npm run test:offline
+        - script: npm run build && npm run format && npm run lint && npm run package && npm run test:offline
           displayName: Build
           env:
             RUNNER_TEMP: $(Agent.TempDirectory)
