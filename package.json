@@ -13,6 +13,7 @@
     "create-tfx": "npm run copy-license && tfx extension create --manifest-globs vss-extension.json",
     "package": "node build.mjs && npm run create-tfx",
     "test": "jest --detectOpenHandles",
+    "test:offline": "jest --detectOpenHandles --testPathIgnorePatterns /node_modules/ \"main\\.(gha|ado)\\.test\\.ts\"",
     "all": "npm run build && npm run format && npm run lint && npm run package && npm test"
   },
   "repository": {

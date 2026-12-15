@@ -1,5 +1,14 @@
 trigger: none
 
+# Weekly build-only run keeps Component Governance scans of main current.
+schedules:
+- cron: '0 8 * * 1'
+  displayName: Weekly Component Governance scan
+  branches:
+    include:
+    - main
+  always: true
+
 resources:
   repositories:
   - repository: 1ESPipelineTemplates
@@ -43,7 +52,9 @@ extends:
             version: builtin
         - script: npm install
           displayName: Install Dependencies
-        - script: npm run all
+        # Live download tests call the GitHub API, which the shared pool hits rate
+        # limits on. GitHub Actions (test.yml) runs those instead.
+        - script: npm run build && npm run format && npm run lint && npm run package && npm run test:offline
           displayName: Build
           env:
             RUNNER_TEMP: $(Agent.TempDirectory)
@@ -84,25 +95,6 @@ extends:
             contents: "$(System.DefaultWorkingDirectory)/ms-wpd-winappcli.windows-app-development-cli-setup-task-*.vsix"
             flattenFolders: True
             targetFolder: $(Build.ArtifactStagingDirectory)
-      - job: Test
-        displayName: Tests
-        pool:
-          name: Azure-Pipelines-1ESPT-ExDShared
-          image: windows-latest
-          os: windows
-        steps:
-        - checkout: self
-        - bash: |
-            WINAPPCLIPATH=$(node dist/index.js | grep "^::add-path::" | sed -e "s/^::add-path:://g")
-            if [ "$(expr substr $(uname -s) 1 10)" != "MINGW64_NT" ]; then
-                WINAPPCLIPATH="$(echo $WINAPPCLIPATH | sed 's/C:/\/c/g' | sed 's/\\/\//g')/winapp"
-            else
-                WINAPPCLIPATH="$(echo $WINAPPCLIPATH)\winapp.exe"
-            fi
-            $WINAPPCLIPATH --version
-          displayName: Run GHA Script and check version
-          env:
-            RUNNER_TEMP: $(Agent.TempDirectory)
     - ${{ if eq(parameters['DoEsrp'], 'true') }}:
       - stage: PublishToMarketplace
         trigger: manual
